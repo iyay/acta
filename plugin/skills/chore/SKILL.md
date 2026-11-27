@@ -42,4 +42,4 @@ A red gate, or new logic you find on the way, stops the chore:
 1. Commit what is there on the chore branch.
 2. Show the user the branch and its commits, and say why you stopped.
 3. Remove the worktree; keep the branch until the user says what to do with it.
-4. New logic goes to acta:shape. A later build starts from a fresh worktree. Nothing goes back to a chore once it has grown.
+4. New logic goes to acta:shape, on the Bounded path or a heavier one. A later build starts from a fresh worktree off the parent. Nothing goes back to a chore once it has grown.

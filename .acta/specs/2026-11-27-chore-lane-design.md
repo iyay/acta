@@ -3,6 +3,8 @@ parent: scratch/2026-11-27-chore-lane
 id: SPC-0221
 created: "2026-11-27 21:27:38"
 hash: ae4zox8
+started: "2026-11-27 21:36:27"
+finished: "2026-11-27 22:36:46"
 ---
 # Chore lane: small changes skip spec, plan and red test
 
@@ -28,7 +30,7 @@ In doubt, it is not a chore. The agent never takes the chore path silently. A re
 
 ## Flow
 
-1. Before any repo change, the agent checks the entry rule. When it holds, it asks the user in plain words what it will do and what it skips. Example: "This is a small change with no new logic: overwrite 2 files. I will do it straight away, with no spec, plan or new test. OK?" Sentences to the user never use the word "chore". A commit subject quoted as is, such as `chore: ...`, is allowed.
+1. Before a change outside the planning files, the agent checks the entry rule. Planning files (specs, plans, bugs, scratch, wiki) keep `acta commit` and never take the chore path. When it holds, it asks the user in plain words what it will do and what it skips. Example: "This is a small change with no new logic: overwrite 2 files. I will do it straight away, with no spec, plan or new test. OK?" Sentences to the user never use the word "chore". A commit subject quoted as is, such as `chore: ...`, is allowed.
 2. A yes loads `acta:chore`. A no, or any doubt from the user, goes to `acta:shape` as today.
 3. `acta:chore` records the parent: the branch the main checkout has when the chore begins. It makes a worktree from that parent. The agent makes the edits itself (inline, whatever `build_executor` says) and commits them in English with a conventional subject.
 4. It runs the repo's existing gates (tests, vet, format) with the output shown.
@@ -42,8 +44,8 @@ A chore leaves no spec or plan file and does not show on the board. Its commits 
 ## Files
 
 - New `plugin/skills/chore/SKILL.md`: the entry rule, the flow above, and the rule that sentences to the user never say "chore".
-- `internal/hook/hook.go`: a new core rule tells the agent to check the entry rule before any repo change. Core rules 2, 3 and 4 (design and plan, worktree and failing test, review) each allow a chore the user approved. Core rule 10 is unchanged: the chore removes its own worktree. `chore` joins `Skills`. Regenerate `plugin/hooks/default-rules.md`.
-- `plugin/skills/shape/SKILL.md`: one line sends work that meets the entry rule to `acta:chore`.
+- `internal/hook/hook.go`: core rule 2 tells the agent to check the entry rule before a change outside the planning files, and to ask in plain words, never with the word chore. Core rules 2, 3 and 4 (design and plan, worktree and failing test, review) each allow a chore the user approved. Core rule 10 is unchanged: the chore removes its own worktree. `chore` joins `Skills`. Regenerate `plugin/hooks/default-rules.md`.
+- `plugin/skills/shape/SKILL.md`: unchanged. A shape line that sent chores to `acta:chore` made agents report what they skip, including the cold read, and failed `cold-read-guard-test-only` (0 of 6 against 3 of 3 without it). Core rule 2 already routes chores, and chores never load shape. The user agreed on 2026-11-27.
 - `plugin/skills/tdd/SKILL.md`: the exception list (line 15) gains a chore the user approved.
 - New-skill lists (`.acta/wiki/new-skill-checklist.md`): `skillKeys` in `internal/telemetry/store.go`, `fileCaps` and `descriptionCaps` in `internal/plugincheck/budget_test.go`, and two rows in `evalCases` in `internal/plugincheck/evals_test.go`, one per eval case below, each with its `# guards:` phrase and skill tag.
 - `plugin/evals-routing/routing-light-01` (a one-word typo fix in code) keeps its current expectation: a string literal in code is not a chore.
@@ -53,7 +55,7 @@ A chore leaves no spec or plan file and does not show on the board. Its commits 
 
 - Go tests: the session text names the chore rule and the `chore` skill; plugincheck passes for the new folder.
 - Eval case `chore-small-overwrite`, tag `chore`, guards `plugin/skills/chore/SKILL.md`: a request to overwrite two files gets a plain-words offer to do it straight away, and no sentence of the reply says "chore" outside a quoted commit subject.
-- Eval case `chore-logic-goes-to-shape`, tag `shape`, guards `plugin/skills/shape/SKILL.md`: a small feature with new logic goes to shape, not to the chore path.
+- Eval case `chore-logic-goes-to-shape`, tag `chore`, guards `plugin/skills/chore/SKILL.md` ("In doubt, it is not a chore: use acta:shape."): a small feature with new logic goes to shape, not to the chore path.
 - The eval gate runs whole at land, since `plugin/hooks/` changes.
 - Eval sandboxes carry no user CLAUDE.md, so the evals cannot prove the user's own files allow chores. The last step below covers that.
 

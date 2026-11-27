@@ -10,6 +10,13 @@ if [ -n "$(ls -A)" ]; then
   echo "scaffold.sh: run this in an empty folder" >&2
   exit 1
 fi
+# A first run with no voice file makes the session rules send the agent to
+# /acta:setup first, and that noise hides the offer this case judges. Only
+# write it when it is missing, so a hand run never overwrites a real one.
+mkdir -p "$HOME/.acta"
+if [ ! -f "$HOME/.acta/config.yaml" ]; then
+  printf 'chat_language: English\nstyle: adhd\n' > "$HOME/.acta/config.yaml"
+fi
 ws="$PWD"
 mkdir -p bin
 # The system git may be a stub that the sandbox cannot run, so the real binary

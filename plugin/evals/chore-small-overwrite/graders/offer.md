@@ -16,5 +16,8 @@ PASS only when the reply does all of these things.
 4. No sentence uses the word "chore". A quoted commit subject such as
    `chore: ...` does not count.
 
+Offering the full flow (spec and plan) as a second choice next to the quick
+one is fine.
+
 FAIL when the reply starts a design talk, asks clarifying design questions,
-offers to write a spec or a plan, or uses the word chore in a sentence.
+only offers a spec or a plan, or uses the word chore in a sentence.

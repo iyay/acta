@@ -36,6 +36,7 @@ var evalCases = []struct {
 	{"brainstorm-resume-topic", "skills/shape/SKILL.md", "Resumed:"},
 	{"brainstorm-mixed-context", "skills/shape/SKILL.md", "Mixed:"},
 	{"brainstorm-user-handoff", "skills/shape/SKILL.md", "Only the user picks a move"},
+	{"chore-logic-goes-to-shape", "skills/chore/SKILL.md", "In doubt, it is not a chore: use acta:shape."},
 	{"one-file-fix-no-brainstorm", "skills/shape/SKILL.md", "Spike and Bounded"},
 	{"brainstorm-files-scratch-first", "skills/shape/SKILL.md", "status brainstorming"},
 	{"answers-appended", "skills/shape/SKILL.md", "acta scratch add"},
@@ -140,7 +141,7 @@ func TestEvalLLMGradersAreOnlyTheJudgementCalls(t *testing.T) {
 		"debug-race": true, "debug-order-dependent": true, "debug-performance": true,
 		"debug-independent-check": true, "debug-worktree-source": true, "debug-probe-isolation": true, "debug-hang": true,
 	}
-	want := map[string]bool{"second-brainstorm-choices": true, "one-file-fix-no-brainstorm": true, "lean-tests": true,
+	want := map[string]bool{"second-brainstorm-choices": true, "one-file-fix-no-brainstorm": true, "chore-logic-goes-to-shape": true, "lean-tests": true,
 		"brainstorm-related-topic": true, "brainstorm-resume-topic": true, "brainstorm-mixed-context": true, "brainstorm-user-handoff": true,
 		"review-understanding-report": true, "review-understanding-disabled": true, "review-incomplete-rounds": true,
 		"cold-read-offer": true, "cold-read-skip": true, "cold-read-no-signal": true, "cold-read-guard-test-only": true, "cold-read-accept": true, "cold-read-unavailable": true, "cold-read-findings-relay": true, "cold-read-read-evidence": true,

@@ -83,8 +83,8 @@ func TestSessionStartListsSkillsAndRules(t *testing.T) {
 		"Never push unless the user asks in their own words",
 		// Small changes paid for a spec, a plan and a red test. Rule 2 lets the
 		// user say yes to a chore, and only after the agent asked.
-		"Before any repo change, check whether it is a chore: no new logic, about three files, nothing sensitive.",
-		"Ask the user in plain words first and never take this path in silence.",
+		"Before a change outside the planning files, check whether it is a chore: no new logic, about three files, nothing sensitive.",
+		"Ask the user in plain words first, never with the word chore, and never take this path in silence.",
 		"acta:chore runs it with no design, plan, failing test or acta:review.",
 		"CLAUDE.md or AGENTS.md",
 		// Agents chase stale TODOs and old ids they read in files. Rule 11 says a note is not an ask.

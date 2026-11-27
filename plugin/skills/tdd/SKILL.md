@@ -12,7 +12,7 @@ Write the test first. Watch it fail. Write minimal code to pass.
 ## When to Use
 
 Always: new features, bug fixes, refactoring, behavior changes.
-Exceptions (ask your human partner): throwaway prototypes, generated code. "Skip TDD just this once" is rationalization.
+Exceptions (ask your human partner): throwaway prototypes, generated code, a chore the user said yes to (acta:chore). "Skip TDD just this once" is rationalization.
 
 ## The Iron Law
 
