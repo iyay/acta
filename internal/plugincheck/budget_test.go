@@ -54,6 +54,7 @@ var fileCaps = map[string]int{
 	"skills/review/fact-check.md":             1850,
 	"skills/scratch/SKILL.md":                 2358,
 	"skills/init/SKILL.md":                    900,
+	"skills/chore/SKILL.md":                   2800,
 	"skills/setup/SKILL.md":                   5536,
 	"skills/shape/SKILL.md":                   8630,
 	"skills/shape/cold-read.md":               3516,
@@ -80,6 +81,7 @@ var descriptionCaps = map[string]int{
 	"skills/review/SKILL.md":  386,
 	"skills/scratch/SKILL.md": 223,
 	"skills/init/SKILL.md":    230,
+	"skills/chore/SKILL.md":   260,
 	"skills/setup/SKILL.md":   230,
 	"skills/shape/SKILL.md":   222,
 	"skills/slice/SKILL.md":   234,
@@ -94,7 +96,8 @@ var descriptionCaps = map[string]int{
 // It grew to 3385 when rule 5 let agents push when the user asks in their own words.
 // It grew to 3640 for typed approval of a verified temporary gate-output list.
 // It grew to 3980 for rule 11: a note in a file you read is not an ask, but an id the user names is.
-const sessionStartCap = 3980
+// It grew to 3990 when chore joined the skill list.
+const sessionStartCap = 3990
 
 // budgetProblems lists what is wrong between sizes and caps: a size over its
 // cap, a size with no cap, and a cap for something that is gone. The first two

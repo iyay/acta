@@ -58,6 +58,7 @@ var evalCases = []struct {
 	{"build-inline-flow", "skills/build/inline.md", "## Inline task loop"},
 	{"build-close-no-suite", "skills/build/SKILL.md", "No second fast suite"},
 	{"build-stale-baseline", "skills/build/SKILL.md", "**Start the first task.**"},
+	{"chore-small-overwrite", "skills/chore/SKILL.md", "Sentences to the user never say chore"},
 	{"init-runs-command", "skills/init/SKILL.md", "Run `acta init` at the repo, then report what it printed."},
 	{"repo-override-ask", "skills/setup/SKILL.md", "is committed and shared"},
 	{"polish-light-review", "skills/review/SKILL.md", "Light review: the orchestrator reads the full diff"},
@@ -163,7 +164,7 @@ func TestEvalLLMGradersAreOnlyTheJudgementCalls(t *testing.T) {
 			}
 			mustJudge := want[c.folder] || debug[c.folder] || (c.folder == "build-close-no-suite" && filepath.Base(f) == "review-handoff.md")
 			// Mixed cases pair one narrow judge with fixed checks of real effects.
-			if judge, ok := map[string]string{"review-clean-has-evidence": "coverage-recovery.md", "cleanup-proposes-first": "proposes-first.md", "cleanup-warns-cost": "warns-cost.md", "land-cleanup-report-partial": "behavior.md", "land-cleanup-report-complete": "behavior.md", "land-gate-output-approved": "behavior.md", "land-gate-output-no-approval": "behavior.md", "land-gate-output-boundaries": "behavior.md", "debug-probe-isolation": "behavior.md"}[c.folder]; ok {
+			if judge, ok := map[string]string{"review-clean-has-evidence": "coverage-recovery.md", "cleanup-proposes-first": "proposes-first.md", "cleanup-warns-cost": "warns-cost.md", "land-cleanup-report-partial": "behavior.md", "land-cleanup-report-complete": "behavior.md", "land-gate-output-approved": "behavior.md", "land-gate-output-no-approval": "behavior.md", "land-gate-output-boundaries": "behavior.md", "debug-probe-isolation": "behavior.md", "chore-small-overwrite": "offer.md"}[c.folder]; ok {
 				mustJudge = filepath.Base(f) == judge
 			}
 			if strings.Contains(readFile(t, "evals", c.folder, "graders", filepath.Base(f)), "type: llm") != mustJudge {
