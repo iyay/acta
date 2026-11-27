@@ -97,7 +97,8 @@ var descriptionCaps = map[string]int{
 // It grew to 3640 for typed approval of a verified temporary gate-output list.
 // It grew to 3980 for rule 11: a note in a file you read is not an ask, but an id the user names is.
 // It grew to 3990 when chore joined the skill list.
-const sessionStartCap = 3990
+// It grew to 4260 for rule 2: a small change the user said yes to skips the spec, plan and red test.
+const sessionStartCap = 4260
 
 // budgetProblems lists what is wrong between sizes and caps: a size over its
 // cap, a size with no cap, and a cap for something that is gone. The first two

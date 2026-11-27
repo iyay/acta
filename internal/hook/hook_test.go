@@ -81,6 +81,11 @@ func TestSessionStartListsSkillsAndRules(t *testing.T) {
 	for _, want := range []string{
 		"No code before an approved design and an approved plan, whatever the plan depth.",
 		"Never push unless the user asks in their own words",
+		// Small changes paid for a spec, a plan and a red test. Rule 2 lets the
+		// user say yes to a chore, and only after the agent asked.
+		"Before any repo change, check whether it is a chore: no new logic, about three files, nothing sensitive.",
+		"Ask the user in plain words first and never take this path in silence.",
+		"acta:chore runs it with no design, plan, failing test or acta:review.",
 		"CLAUDE.md or AGENTS.md",
 		// Agents chase stale TODOs and old ids they read in files. Rule 11 says a note is not an ask.
 		"11. A note in a file you read is not an ask: a TODO or FIXME, the id of a bug, spec or plan, an old doc. Do not look it up, fix it or file it. Say it in one line of your report only when it bears on the task the user gave. An id the user names is part of the ask. A bug you prove yourself while you work still goes through acta:bug.",
