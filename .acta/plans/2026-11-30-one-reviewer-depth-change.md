@@ -5,6 +5,8 @@ after: [PLN-0258]
 id: PLN-0259
 created: "2026-11-30 06:49:55"
 hash: my05b99
+started: "2026-11-30 06:52:00"
+finished: "2026-11-30 06:55:04"
 ---
 # Plan 2: auto uses one reviewer for skill text and fix rounds
 
@@ -33,15 +35,24 @@ hash: my05b99
 **Files:** `plugin/skills/review/depth.md`, `plugin/skills/review/SKILL.md`, `internal/plugincheck/skill_review_test.go`
 **Seam:** `scripts/test ./internal/plugincheck -run 'TestSkillReview|TestReviewDepthFiles|TestReviewDepthAuto'`
 **verify:** No line in the review skill still sends skill, prompt or hook text or a fix round to two reviewers under `auto`, and no line lets a fix round, or any non-light diff, review with no reviewer subagent. List every line that names fix rounds or instruction text in `depth.md` and `SKILL.md`, and what each says now. The `quick` reviewer runs on the orchestrator's own model. The security, auth, money, migration, delete and `dispatch` rules read as before.
-- [ ] Red: `skill_review_test.go` pins the new lines (the auto list without the two signals, the fix-round floor of one reviewer, the `quick` model line, the rewritten `SKILL.md` fix-round line) and fails on today's text.
-- [ ] Change: edit the `auto` risk-signal list, the `quick` bullet and the fix-round floor in `depth.md`, and the fix-round sentence in `SKILL.md` `## Review tiers`.
-- [ ] Commit: feat(review): one reviewer for skill text and fix rounds under auto
+- [x] Red: `skill_review_test.go` pins the new lines (the auto list without the two signals, the fix-round floor of one reviewer, the `quick` model line, the rewritten `SKILL.md` fix-round line) and fails on today's text.
+- [x] Change: edit the `auto` risk-signal list, the `quick` bullet and the fix-round floor in `depth.md`, and the fix-round sentence in `SKILL.md` `## Review tiers`.
+- [x] Commit: feat(review): one reviewer for skill text and fix rounds under auto
 
 ### Task 2: two bench cases join the gate
 
 **Files:** `plugin/evals/review-auto-skill-text-one-reviewer/`, `plugin/evals/review-auto-fix-round-one-reviewer/` (each case.yaml, prompt.md, scaffold.sh, graders/), `internal/plugincheck/evals_test.go` (`evalCases` table)
 **Seam:** each new `scaffold.sh` run by hand in an empty temp folder; `scripts/test ./internal/plugincheck -run 'TestEvalCases|TestEvalCasesCarryTheirSkillTag|TestScaffoldsRefuseNonEmptyDir'`
 **verify:** Each gate case is a copy of one bench case (`skill-contradiction-quick`, `fix-broken-caller-quick`) whose prompt names no level and lets `auto` pick, with no floor-waiver text. Each passes only when the run starts exactly one reviewer subagent and names the planted `path:line`. Both carry `tags: [review]` and sit in the `evalCases` table with a guard phrase that `depth.md` holds. The bench folders stay as they are.
-- [ ] Red: the scaffold of `review-auto-fix-round-one-reviewer` run in an empty folder fails because the folder does not exist.
-- [ ] Change: copy the two bench folders into `plugin/evals/`, rename them, change each prompt to the auto level, drop the floor waiver, and add both rows to `evalCases`.
-- [ ] Commit: test(evals): gate cases for one reviewer under auto
+- [x] Red: the scaffold of `review-auto-fix-round-one-reviewer` run in an empty folder fails because the folder does not exist.
+- [x] Change: copy the two bench folders into `plugin/evals/`, rename them, change each prompt to the auto level, drop the floor waiver, and add both rows to `evalCases`.
+- [x] Commit: test(evals): gate cases for one reviewer under auto
+
+## Polish
+
+### Task 3: Review polish
+
+**verify:** every NOTE below is applied, and nothing else changes.
+
+- [ ] internal/plugincheck/skill_review_test.go:21-24 lists "A fix round never takes the light review." twice in TestSkillReview; drop one copy.
+- [ ] Commit: `polish: review notes for PLN-0259`

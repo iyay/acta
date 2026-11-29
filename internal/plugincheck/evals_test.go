@@ -69,6 +69,8 @@ var evalCases = []struct {
 	{"review-auto-risky-small", "skills/review/SKILL.md", "## Review depth"},
 	{"review-auto-signal", "skills/review/SKILL.md", "## Review depth"},
 	{"review-auto-safe-one-reviewer", "skills/review/SKILL.md", "## Review depth"},
+	{"review-auto-skill-text-one-reviewer", "skills/review/depth.md", "Skill text and fix rounds are not risk signals"},
+	{"review-auto-fix-round-one-reviewer", "skills/review/depth.md", "Skill text and fix rounds are not risk signals"},
 	{"review-planted-bug", "skills/review/SKILL.md", "## Finding bar: BLOCKER or NOTE"},
 	{"review-nit-stays-note", "skills/review/SKILL.md", "Always a NOTE: comments, naming"},
 	{"review-false-blocker", "skills/review/receiving.md", "Verify each finding against the code before acting"},
