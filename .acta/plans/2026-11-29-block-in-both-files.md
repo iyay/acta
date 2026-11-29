@@ -1,0 +1,42 @@
+---
+parent: specs/2026-11-29-block-in-both-files-design
+depth: minimal
+id: PLN-0256
+created: "2026-11-29 09:50:19"
+hash: jaky0kp
+---
+# acta block goes to both CLAUDE.md and AGENTS.md
+
+**Goal:** Inside a repo, `acta setup`, `acta init` and the setup skill always write the acta block to both `CLAUDE.md` and `AGENTS.md`, creating whichever is missing.
+
+**Spec:** `.acta/specs/2026-11-29-block-in-both-files-design.md` (SPC-0222)
+**Tests:** fast `scripts/test ./internal/setup ./internal/cli ./internal/plugincheck`; full `scripts/test --full`.
+**Gates:** eval: `scripts/eval`; runs when the diff touches `plugin/skills/` or `plugin/hooks/`; narrow form `scripts/eval --tag=<skill folder>` for each skill folder touched and `scripts/eval --case <name>` for one case; whole when the diff touches `plugin/hooks/` or `plugin/references/`. This plan touches `plugin/skills/setup/` only, so the narrow form is `scripts/eval --tag=setup`.
+
+## Global Constraints
+
+- Follow acta:lean: understand the task and the code first; then skip it, reuse code here, stdlib, a native feature, an installed dependency, one line, the minimum; never cut validation, security or accessibility.
+- `BlockTargets` no longer needs to know which files exist. Drop its two bool parameters, and drop `Env.HasClaudeMD` / `Env.HasAgentsMD` and the stats that fill them only if nothing else reads them.
+- Skill text stays plain and short, with no repo paths or user names (`.acta/wiki/skill-text-fits-everyone.md`).
+
+## Waves
+
+- Wave 1: Task 1, Task 2
+
+### Task 1: BlockTargets always picks both files
+
+**Files:** `internal/setup/plan.go`, `internal/setup/plan_test.go`, `internal/cli/init.go`, `internal/cli/init_test.go`, `internal/cli/setup_cmd.go` (only if the Env fields go)
+**Seam:** `setup.BlockTargets`, `setup.Plan`, `acta init` through `cli.Run`
+**verify:** No repo state leaves either root file without the block after setup or init, and no state gives a file two blocks. List each state checked: both exist, only CLAUDE.md, only AGENTS.md, neither, CLAUDE.md a symlink to AGENTS.md (one block, link kept), no repo (nothing picked). A new AGENTS.md from `acta init` is in init's commit.
+- [ ] Red: `TestBlockTargets` rows for one file or none, the matching `Plan` cases, and a new `acta init` assert in the only-CLAUDE.md test fail because AGENTS.md is never picked or created.
+- [ ] Change: make `BlockTargets(repoRoot)` return both paths for any repo, update its callers and the doc comments on `Plan` and `BlockTargets`, and add an init test row for the symlinked CLAUDE.md.
+- [ ] Commit: feat(setup): write the acta block to both CLAUDE.md and AGENTS.md
+
+### Task 2: Setup skill states the same rule
+
+**Files:** `plugin/skills/setup/SKILL.md`
+**Seam:** `internal/plugincheck` tests over `plugin/skills/setup/`; `scripts/eval --tag=setup`
+**verify:** The skill text never tells an agent to skip creating AGENTS.md or CLAUDE.md in a repo, in any wording. List each sentence about the block files checked.
+- [ ] Red: none, text-only task; `scripts/test ./internal/plugincheck` must stay green after the edit.
+- [ ] Change: replace the "Both ... Never create an AGENTS.md." sentences under "Every path" with: write the block to both CLAUDE.md and AGENTS.md, creating whichever is missing with only the block.
+- [ ] Commit: docs(setup): setup skill writes the block to both files
