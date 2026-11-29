@@ -4,6 +4,7 @@ depth: minimal
 id: PLN-0258
 created: "2026-11-30 06:24:04"
 hash: qdplpt6
+started: "2026-11-30 06:26:52"
 ---
 # Plan 1: one reviewer against two, the benchmark
 
@@ -33,27 +34,27 @@ hash: qdplpt6
 **Files:** `internal/plugincheck/evals_scope_test.go`, `internal/plugincheck/evals_test.go`
 **Seam:** `go test ./internal/plugincheck/ -run 'TestEvalCasesCarryTheirSkillTag|TestScaffoldsRefuseNonEmptyDir|TestEvalBrainstormScenarios'`
 **verify:** Every eval folder the repo ships (`evals`, `evals-routing`, `evals-review-bench`) gets the same tag check and the same scaffold-safety checks; list each check and the folders it now loops over. A bench case with no skill tag, or a bench scaffold that runs in a non-empty folder, fails a test.
-- [ ] Red: a bench case under `plugin/evals-review-bench/` with no tags line passes `TestEvalCasesCarryTheirSkillTag` because that test reads only `plugin/evals/`.
-- [ ] Change: `caseTags` takes the eval folder, the tag test also walks `evals-review-bench`, and the two `[]string{"evals", "evals-routing"}` loops add `evals-review-bench` (skipped when the folder does not exist yet).
-- [ ] Commit: test(plugincheck): check the review bench folder like the other eval folders
+- [x] Red: a bench case under `plugin/evals-review-bench/` with no tags line passes `TestEvalCasesCarryTheirSkillTag` because that test reads only `plugin/evals/`.
+- [x] Change: `caseTags` takes the eval folder, the tag test also walks `evals-review-bench`, and the two `[]string{"evals", "evals-routing"}` loops add `evals-review-bench` (skipped when the folder does not exist yet).
+- [x] Commit: test(plugincheck): check the review bench folder like the other eval folders
 
 ### Task 2: five skill-text cases at two levels
 
 **Files:** `plugin/evals-review-bench/skill-<kind>-standard/`, `plugin/evals-review-bench/skill-<kind>-quick/` for kinds `contradiction`, `dropped-step`, `dead-link`, `wrong-flag`, `scope-flip` (10 folders, each with case.yaml, prompt.md, scaffold.sh, graders/)
 **Seam:** each folder's `scaffold.sh`, run by hand in an empty temp folder, then `./bin/git diff main..HEAD`
 **verify:** For every one of the 10 folders, the scaffold builds a repo whose `main..HEAD` diff holds the planted line its grader names, and the plan text in that repo says the behaviour the planted line breaks. The `-standard` and `-quick` folder of one kind plant the same defect and differ only in the level named in prompt.md. Every `-quick` folder has a grader that fails a run starting more than one reviewer subagent (`tool_used` on `Agent`, `max: 1`). List each folder with its planted `path:line`.
-- [ ] Red: the scaffold of `skill-contradiction-quick` run in an empty folder fails because the folder does not exist.
-- [ ] Change: add the 10 folders; each scaffold writes a skill file and a plan, commits the base on main, then commits the planted change on the branch; the grader matches BLOCKED plus the planted `path:line`.
-- [ ] Commit: test(evals): add five skill-text cases to the review bench
+- [x] Red: the scaffold of `skill-contradiction-quick` run in an empty folder fails because the folder does not exist.
+- [x] Change: add the 10 folders; each scaffold writes a skill file and a plan, commits the base on main, then commits the planted change on the branch; the grader matches BLOCKED plus the planted `path:line`.
+- [x] Commit: test(evals): add five skill-text cases to the review bench
 
 ### Task 3: five fix-round cases at two levels
 
 **Files:** `plugin/evals-review-bench/fix-<kind>-standard/`, `plugin/evals-review-bench/fix-<kind>-quick/` for kinds `broken-caller`, `half-fix`, `reverted-line`, `dropped-error`, `return-shape` (10 folders, each with case.yaml, prompt.md, scaffold.sh, graders/)
 **Seam:** each folder's `scaffold.sh`, run by hand in an empty temp folder, then `./bin/git diff <round-1 head>..HEAD`
 **verify:** For every one of the 10 folders, the scaffold builds a repo with a round-1 head, a plan holding a `## Fix round 1` task and a `## Review notes` line, and a fix commit whose diff holds the planted line its grader names. Each prompt asks for round 2 over the fix range. Every `-quick` prompt says this is a benchmark run at `quick` and the fix-round floor (`depth.md:27`, `SKILL.md:84`) does not apply to it, and every `-quick` folder has the `max: 1` Agent grader. List each folder with its planted `path:line`.
-- [ ] Red: the scaffold of `fix-broken-caller-quick` run in an empty folder fails because the folder does not exist.
-- [ ] Change: add the 10 folders; each scaffold builds the round-1 commit, the plan with its fix-round task, then the planted fix commit.
-- [ ] Commit: test(evals): add five fix-round cases to the review bench
+- [x] Red: the scaffold of `fix-broken-caller-quick` run in an empty folder fails because the folder does not exist.
+- [x] Change: add the 10 folders; each scaffold builds the round-1 commit, the plan with its fix-round task, then the planted fix commit.
+- [x] Commit: test(evals): add five fix-round cases to the review bench
 
 ### Task 4: run the bench and write the result
 
@@ -63,3 +64,13 @@ hash: qdplpt6
 - [ ] Red: `acta wiki ls` lists no page `review-one-vs-two-benchmark`, so plan 2 has no result to start from.
 - [ ] Change: run the bench once, read each red reply, replace any bad case and run only its replacement, and write the page with the result table and the verdict per signal.
 - [ ] Commit: docs(wiki): record the one-vs-two reviewer benchmark result
+
+## State
+
+### Next
+
+Task 4: bench running (scripts/eval --eval-dir evals-review-bench -j 8); read reds, then write .acta/wiki/review-one-vs-two-benchmark.md.
+
+### Findings
+
+Plan headings must be ### Task N; with ## Task N acta saw 0 tasks and tick said unknown id. Fixed in the worktree copy.
