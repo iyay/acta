@@ -1,6 +1,8 @@
 package plugincheck
 
 import (
+	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -12,12 +14,12 @@ import (
 // tagsLine matches the tags line in the head of a case's prompt.md.
 var tagsLine = regexp.MustCompile(`(?m)^tags: \[(.*)\]$`)
 
-// caseTags reads the tags of one eval case.
-func caseTags(t *testing.T, folder string) []string {
+// caseTags reads the tags of one eval case in the eval folder dir.
+func caseTags(t *testing.T, dir, folder string) []string {
 	t.Helper()
-	m := tagsLine.FindStringSubmatch(readFile(t, "evals", folder, "prompt.md"))
+	m := tagsLine.FindStringSubmatch(readFile(t, dir, folder, "prompt.md"))
 	if m == nil {
-		t.Fatalf("plugin/evals/%s/prompt.md has no tags line", folder)
+		t.Fatalf("plugin/%s/%s/prompt.md has no tags line", dir, folder)
 	}
 	var tags []string
 	for _, tag := range strings.Split(m[1], ",") {
@@ -51,21 +53,28 @@ func TestEvalCasesCarryTheirSkillTag(t *testing.T) {
 		if parts[0] != "skills" {
 			continue
 		}
-		if !slices.Contains(caseTags(t, c.folder), parts[1]) {
+		if !slices.Contains(caseTags(t, "evals", c.folder), parts[1]) {
 			t.Errorf("case %s guards %s but lacks the tag %q, so a narrow run for that skill skips it", c.folder, c.file, parts[1])
 		}
 	}
-	cases, err := os.ReadDir(filepath.Join(pluginRoot(t), "evals"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, c := range cases {
-		if !c.IsDir() || inTable[c.Name()] {
+	// The review bench runs by hand, not in the gate, but its cases still name
+	// the skill they measure, so a later copy into evals/ keeps its tag.
+	for _, dir := range []string{"evals", "evals-review-bench"} {
+		cases, err := os.ReadDir(filepath.Join(pluginRoot(t), dir))
+		if errors.Is(err, fs.ErrNotExist) && dir != "evals" {
 			continue
 		}
-		tags := caseTags(t, c.Name())
-		if !slices.ContainsFunc(tags, func(tag string) bool { return slices.Contains(skills, tag) }) {
-			t.Errorf("case %s has tags %v and none is a skill folder, so no narrow run picks it", c.Name(), tags)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, c := range cases {
+			if !c.IsDir() || (dir == "evals" && inTable[c.Name()]) {
+				continue
+			}
+			tags := caseTags(t, dir, c.Name())
+			if !slices.ContainsFunc(tags, func(tag string) bool { return slices.Contains(skills, tag) }) {
+				t.Errorf("case %s/%s has tags %v and none is a skill folder, so no narrow run picks it", dir, c.Name(), tags)
+			}
 		}
 	}
 }

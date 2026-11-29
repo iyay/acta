@@ -362,11 +362,12 @@ func caseText(t *testing.T, dir string) string {
 // TestScaffoldsRefuseNonEmptyDir runs every scaffold in a folder that already
 // holds a file. A scaffold runs git init, git config and a commit of the whole
 // folder, so a hand run inside a real repo would change that repo. It must
-// stop first and leave the folder as it was. Both eval dirs count: the
-// routing baseline lives in plugin/evals-routing/.
+// stop first and leave the folder as it was. Every eval dir counts: the
+// routing baseline lives in plugin/evals-routing/ and the review benchmark in
+// plugin/evals-review-bench/.
 func TestScaffoldsRefuseNonEmptyDir(t *testing.T) {
 	var scaffolds []string
-	for _, dir := range []string{"evals", "evals-routing"} {
+	for _, dir := range []string{"evals", "evals-routing", "evals-review-bench"} {
 		found, err := filepath.Glob(filepath.Join(pluginRoot(t), dir, "*", "scaffold.sh"))
 		if err != nil {
 			t.Fatal(err)
@@ -540,7 +541,7 @@ func TestEvalBrainstormScenarios(t *testing.T) {
 			t.Errorf("%s case.yaml does not run its scaffold", name)
 		}
 	}
-	for _, dir := range []string{"evals", "evals-routing"} {
+	for _, dir := range []string{"evals", "evals-routing", "evals-review-bench"} {
 		files, err := filepath.Glob(filepath.Join(pluginRoot(t), dir, "*", "*", "*.md"))
 		if err != nil {
 			t.Fatal(err)
