@@ -18,10 +18,10 @@ func TestSkillReview(t *testing.T) {
 			"## Where findings go", "acta:bug", "already on the parent branch",
 			"## Review tiers",
 			"Light review: the orchestrator reads the full diff",
-			"A fix round always takes the two reviewers.",
+			"A fix round never takes the light review.",
 			"Reading the diff yourself never replaces the reviewers its depth names, however small the diff.",
 			"review_depth", "depth.md", "fact-check.md", "/acta:review quick|standard|deep",
-			"Fix rounds run at least `standard`",
+			"A fix round never takes the light review.",
 			"In doubt: full.",
 			"Work the `dispatch` executor wrote is always full tier, at least standard.",
 			"acta debt new",
@@ -274,7 +274,7 @@ func TestReviewDepthFiles(t *testing.T) {
 	files := map[string][]string{
 		"skills/review/depth.md": {
 			"quick", "standard", "deep",
-			"Fix rounds run at least `standard`",
+			"A fix round never takes the light review.",
 			"never a round 4",
 			"security, auth, data migration, money or delete path runs at least `standard` with the deep lens",
 			"`dispatch` executor wrote runs at least `standard` in the full tier",
@@ -472,9 +472,9 @@ func TestReviewDepthAuto(t *testing.T) {
 		"- **auto:** the review picks between two levels, for this diff",
 		"Risk signals are never up for judgment",
 		"a security, auth, money, data migration or delete path",
-		"text an agent reads as instructions (skills, prompts, hook text)",
 		"work the `dispatch` executor wrote",
-		"a fix round",
+		"Skill text and fix rounds are not risk signals",
+		"It runs on your model.",
 		"or you are in doubt whether one holds",
 		"One reviewer, as in `quick`: no risk signal holds.",
 		"Risk decides, never size: a small diff on a risk path still gets two reviewers.",
@@ -487,6 +487,14 @@ func TestReviewDepthAuto(t *testing.T) {
 	}
 	// The inline level failed its eval bar (3 of 10 against 7 of 10), so the
 	// spec took it out. It must not come back without a new measure.
+	// The review bench showed one reviewer finds what two find on skill text
+	// and on fix rounds, so they left the two-reviewer list. They must not
+	// come back without a new measure.
+	for _, gone := range []string{"hook text); work the `dispatch` executor wrote; a fix round", "Fix rounds run at least `standard`"} {
+		if strings.Contains(depth, gone) {
+			t.Errorf("review/depth.md still holds %q; skill text and fix rounds take one reviewer under auto", gone)
+		}
+	}
 	for _, gone := range []string{"Inline:", "Only when all three hold", "inline condition", "An `auto` inline review"} {
 		if strings.Contains(depth, gone) {
 			t.Errorf("review/depth.md still holds %q; auto has no inline level", gone)
@@ -495,7 +503,7 @@ func TestReviewDepthAuto(t *testing.T) {
 	// The floors hold under auto too, so the old lines stay as they are.
 	for _, want := range []string{
 		"A diff touching a security, auth, data migration, money or delete path runs at least `standard` with the deep lens.",
-		"Fix rounds run at least `standard`.",
+		"A fix round never takes the light review.",
 		"- **quick:**", "- **standard:**", "- **deep:**",
 	} {
 		if !strings.Contains(depth, want) {

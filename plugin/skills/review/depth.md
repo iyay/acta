@@ -11,12 +11,12 @@ Pick it in this order, and ask no question when one answers:
 
 ## The levels
 
-- **quick:** a diff that is all light tier gets the inline light review (`## Review tiers`). Any other diff gets ONE reviewer subagent, from [code-reviewer.md](code-reviewer.md). It answers both the Spec axis and the Standards axis in one report.
+- **quick:** a diff that is all light tier gets the inline light review (`## Review tiers`). Any other diff gets ONE reviewer subagent, from [code-reviewer.md](code-reviewer.md). It answers both the Spec axis and the Standards axis in one report. It runs on your model.
 - **standard:** the two reviewers in parallel, as `SKILL.md` says. A light-tier diff keeps the inline light review.
 - **deep:** the two reviewers, then one read-only fact-check subagent over the BLOCKERs only. A light-tier diff keeps the inline light review. The orchestrator numbers the BLOCKERs before the fact-check. It uses [fact-check.md](fact-check.md). With no BLOCKER it does not run. A moved one becomes a NOTE, sorted into a bucket like any other.
 - **auto:** the review picks between two levels, for this diff. A light-tier diff keeps the inline light review.
-  - Two reviewers, as in `standard`: a risk signal holds, or you are in doubt whether one holds. Risk signals are never up for judgment: a security, auth, money, data migration or delete path; text an agent reads as instructions (skills, prompts, hook text); work the `dispatch` executor wrote; a fix round.
-  - One reviewer, as in `quick`: no risk signal holds.
+  - Two reviewers, as in `standard`: a risk signal holds, or you are in doubt whether one holds. Risk signals are never up for judgment: a security, auth, money, data migration or delete path; work the `dispatch` executor wrote.
+  - One reviewer, as in `quick`: no risk signal holds. Skill text and fix rounds are not risk signals.
 
   Risk decides, never size: a small diff on a risk path still gets two reviewers. Outside the light tier, `auto` never reviews with no reviewer subagent.
 
@@ -24,7 +24,7 @@ Pick it in this order, and ask no question when one answers:
 
 The setting can raise the depth, but not drop it below these. No level, from the argument or the setting, goes below them:
 - A diff touching a security, auth, data migration, money or delete path runs at least `standard` with the deep lens.
-- Fix rounds run at least `standard`.
+- A fix round never takes the light review.
 - Work the `dispatch` executor wrote runs at least `standard` in the full tier.
 
 ## Rounds

@@ -81,7 +81,7 @@ A polish sent to another agent goes out with `acta dispatch send --round polish`
 
 ## Review tiers
 
-This is the one place that says which diffs get a full review; `## Review depth` says how deep. Tiers apply to round 1 and to a polish commit. A fix round always takes the two reviewers. Work the `dispatch` executor wrote is always full tier, at least standard.
+This is the one place that says which diffs get a full review; `## Review depth` says how deep. Tiers apply to round 1 and to a polish commit. A fix round never takes the light review. Work the `dispatch` executor wrote is always full tier, at least standard.
 
 - **Light tier:** every changed line is a comment, docs or markdown no agent reads as instructions, log text, or a test name. Any number of files.
 - **Full tier:** everything else: any logic line, config that changes behavior, text an agent reads as instructions (skills, prompts, hook text), any change on a security, auth, data migration, money or delete path. In doubt: full.
