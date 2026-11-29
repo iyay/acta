@@ -30,7 +30,8 @@ func commitFile(t *testing.T, dir, name, body, msg string) {
 	gitOut(t, dir, "commit", "-q", "-m", msg)
 }
 
-// A fresh repo gets the .acta folder and a new CLAUDE.md in one commit. The
+// A fresh repo gets the .acta folder, a new CLAUDE.md and a new AGENTS.md in
+// one commit. The
 // temp home has no plugin installed, so the doctor report fails, and init
 // still exits 0 because its own work went fine.
 func TestInitFreshRepo(t *testing.T) {
@@ -93,6 +94,26 @@ func TestInitBothFilesThenRerun(t *testing.T) {
 	}
 	if got, _ := readOrMissing(t, filepath.Join(dir, "CLAUDE.md")); got != claude {
 		t.Fatalf("rerun changed CLAUDE.md: %q", got)
+	}
+}
+
+// A repo with only CLAUDE.md also gets a new AGENTS.md, and both land in
+// init's one commit, so Codex and omp read the block too.
+func TestInitClaudeOnlyAddsAgents(t *testing.T) {
+	doctorHome(t)
+	dir := doctorRepo(t)
+	commitFile(t, dir, "CLAUDE.md", "claude notes\n", "docs: claude")
+	if code, out, errOut := runInit(t, dir); code != 0 {
+		t.Fatalf("exit %d, stdout %q stderr %q", code, out, errOut)
+	}
+	if got, _ := readOrMissing(t, filepath.Join(dir, "AGENTS.md")); got != setup.Block {
+		t.Fatalf("AGENTS.md = %q, want only the block", got)
+	}
+	if got := gitOut(t, dir, "show", "--name-only", "--format=", "HEAD"); !strings.Contains(got, "AGENTS.md") {
+		t.Fatalf("init commit holds %q, want AGENTS.md in it", got)
+	}
+	if st := gitOut(t, dir, "status", "--porcelain"); st != "" {
+		t.Fatalf("init left files out of its commit: %q", st)
 	}
 }
 
@@ -246,7 +267,7 @@ func TestInitOutsideGit(t *testing.T) {
 	if !strings.Contains(errOut, "git") {
 		t.Fatalf("stderr %q does not say git is needed", errOut)
 	}
-	for _, name := range []string{".acta", "CLAUDE.md"} {
+	for _, name := range []string{".acta", "CLAUDE.md", "AGENTS.md"} {
 		if _, ok := readOrMissing(t, filepath.Join(dir, name)); ok {
 			t.Fatalf("%s was written outside git", name)
 		}

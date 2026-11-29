@@ -1,6 +1,6 @@
 ---
 name: setup
-description: "acta: Use on first run and when the user asks to change setup or one setting (chat language, style, tone, build executor, plan depth): runs acta doctor and writes the optional acta block in CLAUDE.md and AGENTS.md."
+description: "acta: Use on first run and when the user asks to change setup or one setting (chat language, style, tone, build executor, plan depth): runs acta doctor and writes the acta block in CLAUDE.md and AGENTS.md."
 ---
 
 # Setup

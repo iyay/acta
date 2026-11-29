@@ -49,8 +49,12 @@ finished: "2026-11-29 09:55:46"
 
 **verify:** every NOTE below is applied, and nothing else changes.
 
-- [ ] Add an acta init test for a repo with only CLAUDE.md: AGENTS.md is created with the block and lands in the init commit (spec Tests list).
-- [ ] TestInitFreshRepo comment says a new CLAUDE.md; say both files.
-- [ ] TestInitOutsideGit also checks AGENTS.md is not written outside git.
-- [ ] Setup skill description calls the block optional while the body says mandatory; drop the word.
-- [ ] Commit: `polish: review notes for PLN-0256`
+- [x] Add an acta init test for a repo with only CLAUDE.md: AGENTS.md is created with the block and lands in the init commit (spec Tests list).
+- [x] TestInitFreshRepo comment says a new CLAUDE.md; say both files.
+- [x] TestInitOutsideGit also checks AGENTS.md is not written outside git.
+- [x] Setup skill description calls the block optional while the body says mandatory; drop the word.
+- [x] Commit: `polish: review notes for PLN-0256`
+
+## Review notes
+
+- Level auto, picked standard (two reviewers) because skill text changed; no floor. Round 1 CLEAN on both axes, polish CLEAN. BLOCKER 0, NOTE 11, pre-existing 2 (dangling symlink is known PLN-0109 debt; 'optional' in the setup description fixed in polish). Open notes are taste only: help.go outside the task file list, Task 2 red came from plugincheck, linked-CLAUDE test does not check the commit, init lists an unchanged linked CLAUDE.md, a short comment wrap.
