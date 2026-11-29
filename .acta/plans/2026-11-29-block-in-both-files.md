@@ -4,6 +4,8 @@ depth: minimal
 id: PLN-0256
 created: "2026-11-29 09:50:19"
 hash: jaky0kp
+started: "2026-11-29 09:51:01"
+finished: "2026-11-29 09:55:46"
 ---
 # acta block goes to both CLAUDE.md and AGENTS.md
 
@@ -28,15 +30,27 @@ hash: jaky0kp
 **Files:** `internal/setup/plan.go`, `internal/setup/plan_test.go`, `internal/cli/init.go`, `internal/cli/init_test.go`, `internal/cli/setup_cmd.go` (only if the Env fields go)
 **Seam:** `setup.BlockTargets`, `setup.Plan`, `acta init` through `cli.Run`
 **verify:** No repo state leaves either root file without the block after setup or init, and no state gives a file two blocks. List each state checked: both exist, only CLAUDE.md, only AGENTS.md, neither, CLAUDE.md a symlink to AGENTS.md (one block, link kept), no repo (nothing picked). A new AGENTS.md from `acta init` is in init's commit.
-- [ ] Red: `TestBlockTargets` rows for one file or none, the matching `Plan` cases, and a new `acta init` assert in the only-CLAUDE.md test fail because AGENTS.md is never picked or created.
-- [ ] Change: make `BlockTargets(repoRoot)` return both paths for any repo, update its callers and the doc comments on `Plan` and `BlockTargets`, and add an init test row for the symlinked CLAUDE.md.
-- [ ] Commit: feat(setup): write the acta block to both CLAUDE.md and AGENTS.md
+- [x] Red: `TestBlockTargets` rows for one file or none, the matching `Plan` cases, and a new `acta init` assert in the only-CLAUDE.md test fail because AGENTS.md is never picked or created.
+- [x] Change: make `BlockTargets(repoRoot)` return both paths for any repo, update its callers and the doc comments on `Plan` and `BlockTargets`, and add an init test row for the symlinked CLAUDE.md.
+- [x] Commit: feat(setup): write the acta block to both CLAUDE.md and AGENTS.md
 
 ### Task 2: Setup skill states the same rule
 
 **Files:** `plugin/skills/setup/SKILL.md`
 **Seam:** `internal/plugincheck` tests over `plugin/skills/setup/`; `scripts/eval --tag=setup`
 **verify:** The skill text never tells an agent to skip creating AGENTS.md or CLAUDE.md in a repo, in any wording. List each sentence about the block files checked.
-- [ ] Red: none, text-only task; `scripts/test ./internal/plugincheck` must stay green after the edit.
-- [ ] Change: replace the "Both ... Never create an AGENTS.md." sentences under "Every path" with: write the block to both CLAUDE.md and AGENTS.md, creating whichever is missing with only the block.
-- [ ] Commit: docs(setup): setup skill writes the block to both files
+- [x] Red: none, text-only task; `scripts/test ./internal/plugincheck` must stay green after the edit.
+- [x] Change: replace the "Both ... Never create an AGENTS.md." sentences under "Every path" with: write the block to both CLAUDE.md and AGENTS.md, creating whichever is missing with only the block.
+- [x] Commit: docs(setup): setup skill writes the block to both files
+
+## Polish
+
+### Task 3: Review polish
+
+**verify:** every NOTE below is applied, and nothing else changes.
+
+- [ ] Add an acta init test for a repo with only CLAUDE.md: AGENTS.md is created with the block and lands in the init commit (spec Tests list).
+- [ ] TestInitFreshRepo comment says a new CLAUDE.md; say both files.
+- [ ] TestInitOutsideGit also checks AGENTS.md is not written outside git.
+- [ ] Setup skill description calls the block optional while the body says mandatory; drop the word.
+- [ ] Commit: `polish: review notes for PLN-0256`

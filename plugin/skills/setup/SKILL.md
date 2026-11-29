@@ -1,6 +1,6 @@
 ---
 name: setup
-description: "acta: Use on first run and when the user asks to change setup or one setting (chat language, style, tone, build executor, plan depth): runs acta doctor and writes the optional acta block in CLAUDE.md or AGENTS.md."
+description: "acta: Use on first run and when the user asks to change setup or one setting (chat language, style, tone, build executor, plan depth): runs acta doctor and writes the optional acta block in CLAUDE.md and AGENTS.md."
 ---
 
 # Setup
@@ -27,7 +27,7 @@ When the user cannot run the wizard at all, fall back to `acta config set` for t
 
 ## Every path
 
-On a full setup run outside the wizard the acta block is mandatory: write it with no yes asked and no skip. Both CLAUDE.md and AGENTS.md exist: write to both. One exists: use it. Neither exists: create a CLAUDE.md holding only the block. Never create an AGENTS.md.
+On a full setup run outside the wizard the acta block is mandatory: write it with no yes asked and no skip. Write it to both CLAUDE.md and AGENTS.md; create whichever is missing, holding only the block.
 
 When the user asks to change one setting, run `acta config show --json` first and read `overrides`. No override for that key: run `acta config set` as usual. An override means the repo's `.acta.yaml` sets that key to something other than the user's own value. Ask once and say that `.acta.yaml` is committed and shared with everyone who clones the repo. Offer three ways: keep the repo value, write the new value to the repo with `acta config set --repo --<flag>`, or remove the repo key with `acta config set --repo --unset <key>`. Write nothing until the user picks. After a write, say the file changed and is not committed.
 

@@ -221,7 +221,7 @@ var helpTable = []helpCmd{
 	{
 		name:    "init",
 		group:   "Setup",
-		summary: "Set up this repo for acta: the .acta folder and the acta block in CLAUDE.md or AGENTS.md, in one commit. Asks nothing.",
+		summary: "Set up this repo for acta: the .acta folder and the acta block in CLAUDE.md and AGENTS.md, in one commit. Asks nothing.",
 		usage:   []string{"acta init"},
 		example: "acta init",
 	},

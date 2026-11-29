@@ -19,7 +19,7 @@ import (
 var initUsage = usageLine("init")
 
 // cmdInit sets up the repo it runs in: the .acta folder from doctor --fix
-// and the acta block in CLAUDE.md or AGENTS.md, in one commit. It asks
+// and the acta block in CLAUDE.md and AGENTS.md, in one commit. It asks
 // nothing, since the hooks read the settings from the user's own config.
 func cmdInit(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("init", flag.ContinueOnError)
