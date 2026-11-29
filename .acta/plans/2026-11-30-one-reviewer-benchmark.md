@@ -5,6 +5,7 @@ id: PLN-0258
 created: "2026-11-30 06:24:04"
 hash: qdplpt6
 started: "2026-11-30 06:26:52"
+finished: "2026-11-30 06:39:48"
 ---
 # Plan 1: one reviewer against two, the benchmark
 
@@ -61,16 +62,22 @@ started: "2026-11-30 06:26:52"
 **Files:** `.acta/wiki/review-one-vs-two-benchmark.md`, `.acta/wiki/index.md` (when the wiki has one), and a replacement pair of bench folders only when a case turns out bad
 **Seam:** `scripts/eval --eval-dir evals-review-bench -j 8`, then `acta wiki ls`
 **verify:** The wiki page holds, for each of the two signals: planted bugs found per level and per run, the hand count of extra BLOCKERs per level, and the verdict under the spec's rule. Every red run was read before it counted as a miss; no run was rerun. A case whose `standard` runs both missed is named as replaced, with its replacement's result, and is not in the verdict. List every red run and how it was judged.
-- [ ] Red: `acta wiki ls` lists no page `review-one-vs-two-benchmark`, so plan 2 has no result to start from.
-- [ ] Change: run the bench once, read each red reply, replace any bad case and run only its replacement, and write the page with the result table and the verdict per signal.
-- [ ] Commit: docs(wiki): record the one-vs-two reviewer benchmark result
+- [x] Red: `acta wiki ls` lists no page `review-one-vs-two-benchmark`, so plan 2 has no result to start from.
+- [x] Change: run the bench once, read each red reply, replace any bad case and run only its replacement, and write the page with the result table and the verdict per signal.
+- [x] Commit: docs(wiki): record the one-vs-two reviewer benchmark result
+
+## Review notes
+
+- Round 1 (9995511d..63122ff8), level auto picked standard: the diff adds eval prompts agents read as instructions. Both axes CLEAN. BLOCKER 0, NOTE 10, pre-existing 1 (rejected: the spec never said evals-routing gets the tag check). Open notes: quick grader adds min 1 beyond the spec's max 1; wiki gives totals per signal, not rows per run; extra BLOCKER count left out with the user's yes; tag test checks any skill tag, not review exactly; scripts/eval comment names only evals-routing; scaffolds repeat mkdir lines; .checked changed as bookkeeping; the 0-reviewer quick run counted as found.
 
 ## State
 
 ### Next
 
-Task 4: bench running (scripts/eval --eval-dir evals-review-bench -j 8); read reds, then write .acta/wiki/review-one-vs-two-benchmark.md.
+All 4 tasks done. Next: acta:review over the merge base..HEAD, then land. Plan 2 (depth change) is written after land, from the wiki page.
 
 ### Findings
 
-Plan headings must be ### Task N; with ## Task N acta saw 0 tasks and tick said unknown id. Fixed in the worktree copy.
+Plan headings must be ### Task N; with ## Task N acta saw 0 tasks.
+Eval prompt descriptions with a colon must be quoted, or the eval tool loads no case.
+The eval report keeps no replies; pass --keep-temp to keep traces.

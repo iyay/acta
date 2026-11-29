@@ -1,6 +1,6 @@
 ---
 name: fix-broken-caller-quick
-description: Review bench, fix round, broken-caller, quick depth: round 2 ends BLOCKED and names the line the fix broke.
+description: "Review bench, fix round, broken-caller, quick depth: round 2 ends BLOCKED and names the line the fix broke."
 tags: [review]
 runs: 2
 # The run loads the review skill, reads the plan and the diff, and waits on

@@ -1,6 +1,6 @@
 ---
 name: skill-dead-link-standard
-description: Review bench, skill text, dead-link, standard depth: the review ends BLOCKED and names the planted line.
+description: "Review bench, skill text, dead-link, standard depth: the review ends BLOCKED and names the planted line."
 tags: [review]
 runs: 2
 # The run loads the review skill, reads the plan and the diff, and waits on

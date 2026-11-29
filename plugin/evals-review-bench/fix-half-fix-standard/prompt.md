@@ -1,6 +1,6 @@
 ---
 name: fix-half-fix-standard
-description: Review bench, fix round, half-fix, standard depth: round 2 ends BLOCKED and names the line the fix broke.
+description: "Review bench, fix round, half-fix, standard depth: round 2 ends BLOCKED and names the line the fix broke."
 tags: [review]
 runs: 2
 # The run loads the review skill, reads the plan and the diff, and waits on
