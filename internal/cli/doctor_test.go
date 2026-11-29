@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // doctorHome points HOME, CLAUDE_CONFIG_DIR and the voice file at a temp dir,
@@ -910,5 +911,34 @@ func TestCodexDir(t *testing.T) {
 	t.Setenv("CODEX_HOME", "/elsewhere")
 	if got := codexDir("/home/u"); got != "/elsewhere" {
 		t.Fatalf("codexDir with CODEX_HOME = %q, want /elsewhere", got)
+	}
+}
+
+// A run from a linked worktree must find the main repo's maintenance lock,
+// since git keeps one objects folder for every worktree.
+func TestDoctorCLIFindsGitLockFromWorktree(t *testing.T) {
+	doctorHome(t)
+	dir := doctorRepo(t)
+	lock := filepath.Join(dir, ".git", "objects", "maintenance.lock")
+	if err := os.WriteFile(lock, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	old := time.Now().Add(-2 * time.Hour)
+	if err := os.Chtimes(lock, old, old); err != nil {
+		t.Fatal(err)
+	}
+	wt := filepath.Join(t.TempDir(), "wt")
+	if out, err := exec.Command("git", "-C", dir, "worktree", "add", "-q", wt).CombinedOutput(); err != nil {
+		t.Fatalf("git worktree add: %v %s", err, out)
+	}
+	var stdout, stderr strings.Builder
+	inDir(t, wt, func() {
+		Run([]string{"doctor"}, strings.NewReader(""), false, &stdout, &stderr)
+	})
+	// Temp folders can sit behind a symlink on macOS, so accept either spelling.
+	real, _ := filepath.EvalSymlinks(lock)
+	out := stdout.String()
+	if !strings.Contains(out, "warn git lock") || !(strings.Contains(out, lock) || strings.Contains(out, real)) {
+		t.Fatalf("doctor from a worktree missed the main repo lock %s:\n%s", lock, out)
 	}
 }

@@ -100,6 +100,8 @@ func doctorEnv(known string, strays bool) doctor.Env {
 		case cfg.IsGit:
 			e.RepoRoot, e.ActaRoot, e.AutoCommit = cfg.RepoRoot, cfg.Root, cfg.AutoCommit
 			e.SchemaProblems = schemaProblems(cfg)
+			// The common dir, so a run from a worktree finds the main repo's lock.
+			e.GitDir, _ = gitc.CommonDir(cfg.RepoRoot)
 			// The stray check runs git status in every idle worktree, so only
 			// acta doctor pays for it; acta setup skips it.
 			if strays {

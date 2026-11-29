@@ -53,6 +53,7 @@ type Env struct {
 	DirtyStrays    []string // strays with files only the user can keep or delete
 	SkipStrays     bool     // acta setup skips the stray check: it runs git status in every worktree
 	CodexDir       string   // Codex's home folder; "" when codex is not on PATH
+	GitDir         string   // the git common dir, shared by every worktree; "" outside a repo
 }
 
 // Run does every check in a fixed order, so two runs print the same lines in
@@ -78,6 +79,10 @@ func Run(e Env) []Result {
 	// Outside a git repo there are no worktrees to judge, so no line.
 	if e.RepoRoot != "" && !e.SkipStrays {
 		rs = append(rs, checkWorktrees(e))
+	}
+	// Outside a git repo there is no maintenance lock to judge.
+	if e.GitDir != "" {
+		rs = append(rs, checkGitLock(e))
 	}
 	return append(rs,
 		checkAgentsView(e),
