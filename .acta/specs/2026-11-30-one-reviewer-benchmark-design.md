@@ -3,6 +3,8 @@ parent: scratch/2026-11-30-fold-subagents-main-loop
 id: SPC-0224
 created: "2026-11-30 06:16:18"
 hash: is6q28b
+started: "2026-11-30 06:26:52"
+finished: "2026-11-30 06:47:58"
 ---
 # Benchmark one reviewer against two before auto drops a reviewer
 

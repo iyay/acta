@@ -8,11 +8,12 @@ import (
 	"testing"
 )
 
-// shippedOnDisk says whether a plugin file belongs in the binary: evals
-// and Go files stay out, everything else goes in.
+// shippedOnDisk says whether a plugin file belongs in the binary: every
+// eval folder (evals, evals-routing, evals-review-bench) and Go files stay
+// out, everything else goes in.
 func shippedOnDisk(rel string) bool {
 	top := strings.SplitN(rel, "/", 2)[0]
-	if top == "evals" || top == "evals-routing" {
+	if strings.HasPrefix(top, "evals") {
 		return false
 	}
 	return !strings.HasSuffix(rel, ".go")
