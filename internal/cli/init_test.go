@@ -44,8 +44,10 @@ func TestInitFreshRepo(t *testing.T) {
 	if !strings.Contains(out, "fail ") {
 		t.Fatalf("stdout %q has no failing doctor line; the exit-0 case is not tested", out)
 	}
-	if got, _ := readOrMissing(t, filepath.Join(dir, "CLAUDE.md")); got != setup.Block {
-		t.Fatalf("CLAUDE.md = %q, want only the block", got)
+	for _, name := range []string{"CLAUDE.md", "AGENTS.md"} {
+		if got, _ := readOrMissing(t, filepath.Join(dir, name)); got != setup.Block {
+			t.Fatalf("%s = %q, want only the block", name, got)
+		}
 	}
 	if _, ok := readOrMissing(t, filepath.Join(dir, ".acta", ".gitignore")); !ok {
 		t.Fatal(".acta/.gitignore was not made")
@@ -91,6 +93,30 @@ func TestInitBothFilesThenRerun(t *testing.T) {
 	}
 	if got, _ := readOrMissing(t, filepath.Join(dir, "CLAUDE.md")); got != claude {
 		t.Fatalf("rerun changed CLAUDE.md: %q", got)
+	}
+}
+
+// Many repos make CLAUDE.md a link to AGENTS.md. Init writes through both
+// names, so the one real file must end with a single block and the link
+// must stay a link.
+func TestInitLinkedClaudeKeepsOneBlock(t *testing.T) {
+	doctorHome(t)
+	dir := doctorRepo(t)
+	commitFile(t, dir, "AGENTS.md", "agent notes\n", "docs: agents")
+	if err := os.Symlink("AGENTS.md", filepath.Join(dir, "CLAUDE.md")); err != nil {
+		t.Fatal(err)
+	}
+	gitOut(t, dir, "add", "CLAUDE.md")
+	gitOut(t, dir, "commit", "-q", "-m", "docs: link claude md")
+	if code, out, errOut := runInit(t, dir); code != 0 {
+		t.Fatalf("exit %d, stdout %q stderr %q", code, out, errOut)
+	}
+	got, _ := readOrMissing(t, filepath.Join(dir, "AGENTS.md"))
+	if got != "agent notes\n"+setup.Block {
+		t.Fatalf("AGENTS.md = %q, want its own text then one block", got)
+	}
+	if fi, err := os.Lstat(filepath.Join(dir, "CLAUDE.md")); err != nil || fi.Mode()&os.ModeSymlink == 0 {
+		t.Fatalf("CLAUDE.md is no longer a link: %v %v", fi, err)
 	}
 }
 

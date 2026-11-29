@@ -78,8 +78,8 @@ func TestSetupNoTTY(t *testing.T) {
 }
 
 // TestSetupEnvFindings checks the Env the command builds: harnesses come
-// from PATH, the git root and the CLAUDE.md/AGENTS.md flags come from the
-// working directory, and the plugin dir comes from the flag.
+// from PATH, the git root comes from the working directory, and the plugin
+// dir comes from the flag.
 func TestSetupEnvFindings(t *testing.T) {
 	dir, err := filepath.EvalSymlinks(t.TempDir())
 	if err != nil {
@@ -87,11 +87,6 @@ func TestSetupEnvFindings(t *testing.T) {
 	}
 	if out, err := gitIn(dir, "init", "-q", "-b", "main"); err != nil {
 		t.Fatalf("git init: %v %s", err, out)
-	}
-	for _, name := range []string{"CLAUDE.md", "AGENTS.md"} {
-		if err := os.WriteFile(filepath.Join(dir, name), []byte("x\n"), 0o644); err != nil {
-			t.Fatal(err)
-		}
 	}
 	bin := t.TempDir()
 	for _, name := range []string{"claude", "omp", "codex"} {
@@ -110,9 +105,6 @@ func TestSetupEnvFindings(t *testing.T) {
 		}
 		if got.RepoRoot != dir {
 			t.Fatalf("repo root = %q, want %q", got.RepoRoot, dir)
-		}
-		if !got.HasClaudeMD || !got.HasAgentsMD {
-			t.Fatalf("file flags = %+v, want both true", got)
 		}
 	})
 	plain := t.TempDir()

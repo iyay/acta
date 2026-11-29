@@ -6,7 +6,6 @@ import (
 	"io"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"strings"
 
 	"github.com/iyay/acta/internal/config"
@@ -102,8 +101,8 @@ func pluginDirFor(given, home string) (string, error) {
 }
 
 // setupEnv reads what the wizard found: harnesses on PATH, the git repo
-// holding the working directory, which of CLAUDE.md and AGENTS.md it holds,
-// and the current user config the form shows as defaults.
+// holding the working directory, and the current user config the form
+// shows as defaults.
 func setupEnv(pluginDir string) setup.Env {
 	env := setup.Env{TTY: true, PluginDir: pluginDir}
 	for _, h := range []string{"claude", "omp", "codex"} {
@@ -114,12 +113,6 @@ func setupEnv(pluginDir string) setup.Env {
 	if cwd, err := os.Getwd(); err == nil {
 		if out, err := exec.Command("git", "-C", cwd, "rev-parse", "--show-toplevel").Output(); err == nil {
 			env.RepoRoot = strings.TrimSpace(string(out))
-		}
-		if env.RepoRoot != "" {
-			_, errClaude := os.Stat(filepath.Join(env.RepoRoot, "CLAUDE.md"))
-			_, errAgents := os.Stat(filepath.Join(env.RepoRoot, "AGENTS.md"))
-			env.HasClaudeMD = errClaude == nil
-			env.HasAgentsMD = errAgents == nil
 		}
 	}
 	denv := doctor.Env{Home: homeDir(), ClaudeDir: hook.ClaudeDir(), RepoRoot: env.RepoRoot}

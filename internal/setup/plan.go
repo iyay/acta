@@ -35,14 +35,13 @@ const (
 
 // Env holds what the wizard found: whether stdio is a terminal, which
 // harnesses sit on PATH, where the plugin folder is, which repo holds the
-// working directory, which of CLAUDE.md and AGENTS.md exist there, and the
-// current user config the form shows as defaults.
+// working directory, and the current user config the form shows as
+// defaults.
 type Env struct {
-	TTY                      bool
-	Harnesses                []string
-	PluginDir, RepoRoot      string
-	HasClaudeMD, HasAgentsMD bool
-	Current                  config.User
+	TTY                 bool
+	Harnesses           []string
+	PluginDir, RepoRoot string
+	Current             config.User
 	// Installed marks each harness where the plugin is already installed.
 	Installed map[string]bool
 }
@@ -73,9 +72,8 @@ type Action struct {
 
 // Plan turns answers and findings into the action list. Without a TTY it
 // returns a single print that points to acta config set, and nothing is
-// ever written or installed. Inside a repo the block is always written:
-// both files get one, a single file gets one, and a repo with neither gets
-// a new CLAUDE.md. An AGENTS.md is never created.
+// ever written or installed. Inside a repo the block is always written to
+// both CLAUDE.md and AGENTS.md, and a missing one is created.
 func Plan(a Answers, e Env) []Action {
 	if !e.TTY {
 		return []Action{{Kind: ActionPrint,
@@ -132,29 +130,24 @@ func appendRepoOverrides(out []Action, a Answers, e Env) []Action {
 
 // appendBlocks adds one block action per file BlockTargets picks.
 func appendBlocks(out []Action, e Env) []Action {
-	for _, p := range BlockTargets(e.RepoRoot, e.HasClaudeMD, e.HasAgentsMD) {
+	for _, p := range BlockTargets(e.RepoRoot) {
 		out = append(out, Action{Kind: ActionBlock, Path: p})
 	}
 	return out
 }
 
-// BlockTargets picks the files that get the acta block: each of CLAUDE.md
-// and AGENTS.md that exists, or a new CLAUDE.md when neither does. Setup
-// and init both call it, so the two always write the same files. With no
-// repo it picks none.
-func BlockTargets(repoRoot string, hasClaude, hasAgents bool) []string {
+// BlockTargets picks the files that get the acta block: always both
+// CLAUDE.md and AGENTS.md, since Claude Code reads one and Codex and omp
+// read the other. A missing file is created. Setup and init both call it,
+// so the two always write the same files. With no repo it picks none.
+func BlockTargets(repoRoot string) []string {
 	if repoRoot == "" {
 		return nil
 	}
-	claude := filepath.Join(repoRoot, "CLAUDE.md")
-	agents := filepath.Join(repoRoot, "AGENTS.md")
-	switch {
-	case hasClaude && hasAgents:
-		return []string{claude, agents}
-	case hasAgents:
-		return []string{agents}
+	return []string{
+		filepath.Join(repoRoot, "CLAUDE.md"),
+		filepath.Join(repoRoot, "AGENTS.md"),
 	}
-	return []string{claude}
 }
 
 // installArgv is the harness install command for a plugin folder, copied

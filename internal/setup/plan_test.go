@@ -41,7 +41,7 @@ func TestPlan(t *testing.T) {
 			name: "no tty with everything set returns only the print",
 			a:    setup.Answers{User: u, Install: map[string]bool{"claude": true, "omp": true}},
 			e: setup.Env{TTY: false, Harnesses: []string{"claude", "omp"},
-				PluginDir: "/p", RepoRoot: "/r", HasClaudeMD: true, HasAgentsMD: true, Current: other},
+				PluginDir: "/p", RepoRoot: "/r", Current: other},
 			want: []setup.Action{noTTY},
 		},
 		{
@@ -54,7 +54,7 @@ func TestPlan(t *testing.T) {
 			name: "full tty run with both files writes two blocks",
 			a:    setup.Answers{User: u, Install: map[string]bool{"claude": true, "omp": true}},
 			e: setup.Env{TTY: true, Harnesses: []string{"claude", "omp"},
-				PluginDir: "/p", RepoRoot: "/r", HasClaudeMD: true, HasAgentsMD: true, Current: other},
+				PluginDir: "/p", RepoRoot: "/r", Current: other},
 			want: []setup.Action{
 				{Kind: "config", User: u},
 				{Kind: "install", Harness: "claude", Argv: claudeInstall},
@@ -67,21 +67,23 @@ func TestPlan(t *testing.T) {
 			name: "claude only with dir writes claude block",
 			a:    setup.Answers{User: u, Install: map[string]bool{"claude": true}},
 			e: setup.Env{TTY: true, Harnesses: []string{"claude"},
-				PluginDir: "/p", RepoRoot: "/r", HasClaudeMD: true, Current: other},
+				PluginDir: "/p", RepoRoot: "/r", Current: other},
 			want: []setup.Action{
 				{Kind: "config", User: u},
 				{Kind: "install", Harness: "claude", Argv: claudeInstall},
 				{Kind: "block", Path: "/r/CLAUDE.md"},
+				{Kind: "block", Path: "/r/AGENTS.md"},
 			},
 		},
 		{
 			name: "omp only without dir prints the placeholder command",
 			a:    setup.Answers{User: u, Install: map[string]bool{"omp": true}},
 			e: setup.Env{TTY: true, Harnesses: []string{"omp"},
-				RepoRoot: "/r", HasAgentsMD: true, Current: other},
+				RepoRoot: "/r", Current: other},
 			want: []setup.Action{
 				{Kind: "config", User: u},
 				{Kind: "print", Harness: "omp", Path: "omp plugin link <plugin dir>"},
+				{Kind: "block", Path: "/r/CLAUDE.md"},
 				{Kind: "block", Path: "/r/AGENTS.md"},
 			},
 		},
@@ -89,7 +91,7 @@ func TestPlan(t *testing.T) {
 			name: "both harnesses without dir print both placeholder commands",
 			a:    setup.Answers{User: u, Install: map[string]bool{"claude": true, "omp": true}},
 			e: setup.Env{TTY: true, Harnesses: []string{"claude", "omp"},
-				RepoRoot: "/r", HasClaudeMD: true, HasAgentsMD: true, Current: other},
+				RepoRoot: "/r", Current: other},
 			want: []setup.Action{
 				{Kind: "config", User: u},
 				{Kind: "print", Harness: "claude", Path: "claude plugin marketplace add <plugin dir>\nclaude plugin install acta@acta-local"},
@@ -127,22 +129,24 @@ func TestPlan(t *testing.T) {
 			want: []setup.Action{
 				{Kind: "config", User: u},
 				{Kind: "block", Path: "/r/CLAUDE.md"},
+				{Kind: "block", Path: "/r/AGENTS.md"},
 			},
 		},
 		{
-			name: "no file at all creates claude md never agents md",
+			name: "no file at all creates both files",
 			a:    setup.Answers{User: u},
 			e:    setup.Env{TTY: true, RepoRoot: "/r", Current: other},
 			want: []setup.Action{
 				{Kind: "config", User: u},
 				{Kind: "block", Path: "/r/CLAUDE.md"},
+				{Kind: "block", Path: "/r/AGENTS.md"},
 			},
 		},
 		{
-			name: "outside repo writes no block even when file flags are set",
+			name: "outside repo writes no block",
 			a:    setup.Answers{User: u, Install: map[string]bool{"claude": true}},
 			e: setup.Env{TTY: true, Harnesses: []string{"claude"},
-				PluginDir: "/p", HasClaudeMD: true, HasAgentsMD: true, Current: other},
+				PluginDir: "/p", Current: other},
 			want: []setup.Action{
 				{Kind: "config", User: u},
 				{Kind: "install", Harness: "claude", Argv: claudeInstall},
@@ -164,11 +168,12 @@ func TestPlan(t *testing.T) {
 			name: "no dir prints by hand even when the answer map says no",
 			a:    setup.Answers{User: u, Install: map[string]bool{"claude": false}},
 			e: setup.Env{TTY: true, Harnesses: []string{"claude"},
-				RepoRoot: "/r", HasClaudeMD: true, Current: other},
+				RepoRoot: "/r", Current: other},
 			want: []setup.Action{
 				{Kind: "config", User: u},
 				{Kind: "print", Harness: "claude", Path: "claude plugin marketplace add <plugin dir>\nclaude plugin install acta@acta-local"},
 				{Kind: "block", Path: "/r/CLAUDE.md"},
+				{Kind: "block", Path: "/r/AGENTS.md"},
 			},
 		},
 		{
@@ -217,9 +222,10 @@ func TestPlan(t *testing.T) {
 			name: "nil install map installs nothing",
 			a:    setup.Answers{User: u},
 			e: setup.Env{TTY: true, Harnesses: []string{"claude"},
-				PluginDir: "/p", RepoRoot: "/r", HasAgentsMD: true, Current: other},
+				PluginDir: "/p", RepoRoot: "/r", Current: other},
 			want: []setup.Action{
 				{Kind: "config", User: u},
+				{Kind: "block", Path: "/r/CLAUDE.md"},
 				{Kind: "block", Path: "/r/AGENTS.md"},
 			},
 		},
@@ -235,8 +241,8 @@ func TestPlan(t *testing.T) {
 	}
 }
 
-// TestPlanMatrix covers every combination of TTY, harness set, plugin dir,
-// repo presence and CLAUDE.md/AGENTS.md presence: 2*4*2*2*4 = 128 cases.
+// TestPlanMatrix covers every combination of TTY, harness set, plugin dir
+// and repo presence: 2*4*2*2 = 32 cases.
 func TestPlanMatrix(t *testing.T) {
 	u := testUser()
 	harnessSets := map[string][]string{
@@ -245,113 +251,92 @@ func TestPlanMatrix(t *testing.T) {
 		"omp":    {"omp"},
 		"both":   {"claude", "omp"},
 	}
-	fileSets := map[string][2]bool{
-		"both":   {true, true},
-		"claude": {true, false},
-		"agents": {false, true},
-		"none":   {false, false},
-	}
-
 	for _, tty := range []bool{false, true} {
 		for hName, hs := range harnessSets {
 			for _, dir := range []string{"", "/p"} {
 				for _, repo := range []string{"", "/r"} {
-					for fName, fs := range fileSets {
-						name := strings.Join([]string{b(tty), hName, d(dir), r(repo), fName}, "/")
-						t.Run(name, func(t *testing.T) {
-							a := setup.Answers{User: u,
-								Install: map[string]bool{"claude": true, "omp": true}}
-							e := setup.Env{TTY: tty, Harnesses: hs,
-								PluginDir: dir, RepoRoot: repo,
-								HasClaudeMD: fs[0], HasAgentsMD: fs[1]}
-							got := setup.Plan(a, e)
+					name := strings.Join([]string{b(tty), hName, d(dir), r(repo)}, "/")
+					t.Run(name, func(t *testing.T) {
+						a := setup.Answers{User: u,
+							Install: map[string]bool{"claude": true, "omp": true}}
+						e := setup.Env{TTY: tty, Harnesses: hs,
+							PluginDir: dir, RepoRoot: repo}
+						got := setup.Plan(a, e)
 
-							if !tty {
-								if len(got) != 1 {
-									t.Fatalf("no-TTY Plan() = %d actions, want exactly 1 print", len(got))
-								}
-								if got[0].Kind != "print" || !strings.Contains(got[0].Path, "acta config set") {
-									t.Fatalf("no-TTY Plan() = %#v, want one print naming acta config set", got)
-								}
-								return
+						if !tty {
+							if len(got) != 1 {
+								t.Fatalf("no-TTY Plan() = %d actions, want exactly 1 print", len(got))
 							}
+							if got[0].Kind != "print" || !strings.Contains(got[0].Path, "acta config set") {
+								t.Fatalf("no-TTY Plan() = %#v, want one print naming acta config set", got)
+							}
+							return
+						}
 
-							var cfgs, installs, prints, blocks []setup.Action
-							for _, act := range got {
-								switch act.Kind {
-								case "config":
-									cfgs = append(cfgs, act)
-								case "install":
-									installs = append(installs, act)
-								case "print":
-									prints = append(prints, act)
-								case "block":
-									blocks = append(blocks, act)
-								default:
-									t.Fatalf("unknown action kind %q", act.Kind)
-								}
+						var cfgs, installs, prints, blocks []setup.Action
+						for _, act := range got {
+							switch act.Kind {
+							case "config":
+								cfgs = append(cfgs, act)
+							case "install":
+								installs = append(installs, act)
+							case "print":
+								prints = append(prints, act)
+							case "block":
+								blocks = append(blocks, act)
+							default:
+								t.Fatalf("unknown action kind %q", act.Kind)
 							}
+						}
 
-							if len(cfgs) != 1 || !reflect.DeepEqual(cfgs[0].User, u) {
-								t.Fatalf("want exactly one config action with the answers user, got %#v", cfgs)
-							}
+						if len(cfgs) != 1 || !reflect.DeepEqual(cfgs[0].User, u) {
+							t.Fatalf("want exactly one config action with the answers user, got %#v", cfgs)
+						}
 
-							wantInst, wantPrint := 0, 0
-							for range hs {
-								if dir == "" {
-									wantPrint++
-								} else {
-									wantInst++
-								}
+						wantInst, wantPrint := 0, 0
+						for range hs {
+							if dir == "" {
+								wantPrint++
+							} else {
+								wantInst++
 							}
-							if len(installs) != wantInst {
-								t.Fatalf("want %d install actions, got %#v", wantInst, installs)
+						}
+						if len(installs) != wantInst {
+							t.Fatalf("want %d install actions, got %#v", wantInst, installs)
+						}
+						if len(prints) != wantPrint {
+							t.Fatalf("want %d print actions, got %#v", wantPrint, prints)
+						}
+						for _, p := range prints {
+							if !strings.Contains(p.Path, "<plugin dir>") {
+								t.Fatalf("placeholder print lost its placeholder: %#v", p)
 							}
-							if len(prints) != wantPrint {
-								t.Fatalf("want %d print actions, got %#v", wantPrint, prints)
+						}
+						for i, act := range installs {
+							if act.Harness != hs[i] || len(act.Argv) == 0 {
+								t.Fatalf("install out of order or empty: %#v", installs)
 							}
-							for _, p := range prints {
-								if !strings.Contains(p.Path, "<plugin dir>") {
-									t.Fatalf("placeholder print lost its placeholder: %#v", p)
-								}
-							}
-							for i, act := range installs {
-								if act.Harness != hs[i] || len(act.Argv) == 0 {
-									t.Fatalf("install out of order or empty: %#v", installs)
-								}
-							}
+						}
 
-							wantBlocks := 0
-							if repo != "" {
-								wantBlocks = 1
-								if fs[0] && fs[1] {
-									wantBlocks = 2
-								}
+						// Inside a repo both files always get the block,
+						// whether they exist yet or not.
+						wantBlocks := 0
+						if repo != "" {
+							wantBlocks = 2
+						}
+						if len(blocks) != wantBlocks {
+							t.Fatalf("want %d block actions, got %#v", wantBlocks, blocks)
+						}
+						if repo != "" {
+							if !strings.HasSuffix(blocks[0].Path, "CLAUDE.md") || !strings.HasSuffix(blocks[1].Path, "AGENTS.md") {
+								t.Fatalf("both files must each get a block, CLAUDE.md first, got %#v", blocks)
 							}
-							if len(blocks) != wantBlocks {
-								t.Fatalf("want %d block actions, got %#v", wantBlocks, blocks)
-							}
-							for _, b := range blocks {
-								if strings.HasSuffix(b.Path, "AGENTS.md") && !fs[1] {
-									t.Fatalf("must never create AGENTS.md, got %#v", blocks)
-								}
-							}
-							if repo != "" {
-								if !(fs[0] || fs[1]) && (len(blocks) != 1 || !strings.HasSuffix(blocks[0].Path, "CLAUDE.md")) {
-									t.Fatalf("no file yet must create CLAUDE.md only, got %#v", blocks)
-								}
-								if fs[0] && fs[1] {
-									if !strings.HasSuffix(blocks[0].Path, "CLAUDE.md") || !strings.HasSuffix(blocks[1].Path, "AGENTS.md") {
-										t.Fatalf("both files must each get a block, CLAUDE.md first, got %#v", blocks)
-									}
-								}
-							}
+						}
 
-							if got[0].Kind != "config" {
-								t.Fatalf("config must come first, got %#v", got)
-							}
-						})
-					}
+						if got[0].Kind != "config" {
+							t.Fatalf("config must come first, got %#v", got)
+						}
+					})
 				}
 			}
 		}
@@ -399,7 +384,7 @@ func TestPlanRepoOverrides(t *testing.T) {
 		{Key: "build_executor", Repo: "dispatch", Yours: "subagent"},
 		{Key: "plan_depth", Repo: "minimal", Yours: "full"},
 	}
-	env := setup.Env{TTY: true, RepoRoot: "/r", HasClaudeMD: true}
+	env := setup.Env{TTY: true, RepoRoot: "/r"}
 	ans := func(choices map[string]string, list ...config.Override) setup.Answers {
 		return setup.Answers{User: u, Overrides: list, Repo: choices}
 	}
@@ -455,19 +440,15 @@ func TestPlanRepoOverrides(t *testing.T) {
 // block, since both setup and init read it.
 func TestBlockTargets(t *testing.T) {
 	for _, c := range []struct {
-		name           string
-		root           string
-		claude, agents bool
-		want           []string
+		name string
+		root string
+		want []string
 	}{
-		{"both", "/r", true, true, []string{"/r/CLAUDE.md", "/r/AGENTS.md"}},
-		{"claude only", "/r", true, false, []string{"/r/CLAUDE.md"}},
-		{"agents only", "/r", false, true, []string{"/r/AGENTS.md"}},
-		{"neither", "/r", false, false, []string{"/r/CLAUDE.md"}},
-		{"no repo", "", true, true, nil},
+		{"repo", "/r", []string{"/r/CLAUDE.md", "/r/AGENTS.md"}},
+		{"no repo", "", nil},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			if got := setup.BlockTargets(c.root, c.claude, c.agents); !reflect.DeepEqual(got, c.want) {
+			if got := setup.BlockTargets(c.root); !reflect.DeepEqual(got, c.want) {
 				t.Fatalf("BlockTargets() = %#v, want %#v", got, c.want)
 			}
 		})

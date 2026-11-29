@@ -41,9 +41,7 @@ func cmdInit(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "acta init: not inside a git repo; acta commits every change, so run git init first")
 		return exitOther
 	}
-	targets := setup.BlockTargets(e.RepoRoot,
-		fileExists(filepath.Join(e.RepoRoot, "CLAUDE.md")),
-		fileExists(filepath.Join(e.RepoRoot, "AGENTS.md")))
+	targets := setup.BlockTargets(e.RepoRoot)
 	// Check every file before writing any, so a broken one never leaves
 	// the repo half set up.
 	for _, p := range targets {
@@ -128,9 +126,4 @@ func readAll(paths []string) map[string][]byte {
 		}
 	}
 	return out
-}
-
-func fileExists(path string) bool {
-	_, err := os.Stat(path)
-	return err == nil
 }
