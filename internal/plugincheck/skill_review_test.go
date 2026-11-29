@@ -21,7 +21,6 @@ func TestSkillReview(t *testing.T) {
 			"A fix round never takes the light review.",
 			"Reading the diff yourself never replaces the reviewers its depth names, however small the diff.",
 			"review_depth", "depth.md", "fact-check.md", "/acta:review quick|standard|deep",
-			"A fix round never takes the light review.",
 			"In doubt: full.",
 			"Work the `dispatch` executor wrote is always full tier, at least standard.",
 			"acta debt new",

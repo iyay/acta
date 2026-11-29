@@ -54,5 +54,9 @@ finished: "2026-11-30 06:55:04"
 
 **verify:** every NOTE below is applied, and nothing else changes.
 
-- [ ] internal/plugincheck/skill_review_test.go:21-24 lists "A fix round never takes the light review." twice in TestSkillReview; drop one copy.
-- [ ] Commit: `polish: review notes for PLN-0259`
+- [x] internal/plugincheck/skill_review_test.go:21-24 lists "A fix round never takes the light review." twice in TestSkillReview; drop one copy.
+- [x] Commit: `polish: review notes for PLN-0259`
+
+## Review notes
+
+- Round 1 (aea16074..ab3819be), level standard by choice: the diff changes the review rules themselves (the cached skill text also counted skill text as a risk signal). Both axes CLEAN. Polish (ab3819be..5cfdb972) dropped a repeated pin; one reviewer, CLEAN. BLOCKER 0, NOTE 16, pre-existing 3 (one already in debt 2026-10-12-review-depth-option; one not a defect; the pin gap went to debt). Open notes: skill text line names only skill text, not prompts or hooks (byte cap); the absence guard matches one phrase only; the skill-text gate case plants a production yes defect an agent may read as a risk path; the fix-round gate seeds level standard in its notes; review-understanding-report fixture still says fix round floor; .checked bookkeeping.
