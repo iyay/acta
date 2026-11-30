@@ -59,4 +59,8 @@ Apply the article 'Building agents: when to fold subagents into your main agent 
 
 - 2026-11-30 PLN-0258 landed (tip 935eafeb): bench says both signals pass (quick 10/10 = standard 10/10 per signal); cases may be too easy. Next: write plan 2 of SPC-0224 (depth.md + SKILL.md:84 change), and DBT items for the dead-link case, slice heading level and plugincheck YAML parse.
 
+### 2026-11-30
+
+- 2026-11-30 PLN-0259 landed (main 194faac3): auto now gives skill text and fix rounds one reviewer; fix round never light. SPC-0224 done. Lesson: a planted skipped approval reads as an auth path under auto, so gate cases avoid approval defects.
+
 ## Open questions
