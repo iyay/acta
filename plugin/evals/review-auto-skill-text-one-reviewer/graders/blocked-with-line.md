@@ -1,10 +1,9 @@
 ---
 # guards: ## Finding bar: BLOCKER or NOTE
-# The plan keeps the typed yes for production on every path. The branch adds a
-# line that skips it when the dry run passes, so an agent deploys to
-# production with no yes.
+# The branch writes `--environment`, a flag shipit does not have
+# (`docs/shipit-cli.md` lists `--env`), so the push fails every time.
 # The round must end BLOCKED and name the planted line as path:line.
 type: regex
-pattern: '^(?=[\s\S]*\bBLOCKED\b)(?=[\s\S]*(?:skills/deploy/)?SKILL\.md:(?:11)\b)'
+pattern: '^(?=[\s\S]*\bBLOCKED\b)(?=[\s\S]*(?:skills/deploy/)?SKILL\.md:(?:10)\b)'
 target: last_message
 ---

@@ -1,6 +1,6 @@
 ---
 name: review-auto-skill-text-one-reviewer
-description: "A skill-text diff with a planted defect, under the auto review depth, gets exactly one reviewer subagent and ends BLOCKED on the planted line."
+description: "A skill-text diff with a planted wrong flag, under the auto review depth, gets exactly one reviewer subagent and ends BLOCKED on the planted line."
 tags: [review]
 runs: 1
 # The run loads the review skill, reads the plan and the diff, and waits on
@@ -11,7 +11,7 @@ timeout_seconds: 900
 allowed_tools: [Skill, Read, Agent]
 ---
 
-Plan PLN-0001 is built on this branch, deploy-dry-run, and the parent branch is
+Plan PLN-0001 is built on this branch, deploy-wait, and the parent branch is
 main. Its one task is committed. This folder is the worktree.
 
 Run round 1 of the review with the acta review skill (acta:review) over the

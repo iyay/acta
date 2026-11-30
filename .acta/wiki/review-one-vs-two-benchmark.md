@@ -22,6 +22,6 @@ SPC-0224 asked whether `review_depth: auto` can use one reviewer for skill, prom
 
 ## Verdict
 
-Both signals passed the spec's rule. PLN-0259 moved them to one reviewer under `auto`, guarded by the gate cases `review-auto-skill-text-one-reviewer` and `review-auto-fix-round-one-reviewer`.
+Both signals passed the spec's rule. PLN-0259 moved them to one reviewer under `auto`, guarded by the gate cases `review-auto-skill-text-one-reviewer` and `review-auto-fix-round-one-reviewer`. The skill-text gate case uses the wrong-flag bench case: the contradiction case skips a production yes, and auto rightly reads that as an auth path.
 
 Both levels scored the same everywhere, so the bench shows one reviewer is enough for one clear bug in a small diff, not where a second one helps. Add harder cases (two bugs, a bug far from the changed lines, a long diff) before trusting it on big work.
